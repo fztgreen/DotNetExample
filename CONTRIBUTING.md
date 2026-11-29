@@ -111,7 +111,6 @@ To meet both, **name and shape the interface after the kind of store, and name t
 
 ### Naming
 
-- Interfaces are PascalCase prefixed with `I` (e.g. `IFooRepository`).
 - Async methods end with `Async` (e.g. `GetFooAsync`), including handler methods (`_getCar.ByAsync(id)`). Two exceptions:
   - **Controller actions** (`Get`, `Create`, …) are named after the HTTP operation. ASP.NET Core strips `Async` from action names by default ([`SuppressAsyncSuffixInActionNames`](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.mvc.mvcoptions.suppressasyncsuffixinactionnames)), so an action named `GetAsync` breaks `CreatedAtAction(nameof(GetAsync), …)` at runtime.
   - **Test methods** describe a scenario (`ReturnOk_WhenCarExists`), not an operation.
@@ -196,16 +195,13 @@ Project files should only hold what's specific to that project: SDK, references,
 
 Rules that a style analyzer can't see are enforced by architecture tests (see [TESTING.md](TESTING.md#architecture-tests)). [REVIEW.md](REVIEW.md#enforced-automatically) lists every rule and what enforces it.
 
-In a real project, CI must run the build and tests on every pull request as a required check (see [Using This Template](README.md#using-this-template)). This example repository intentionally has no CI.
-
 ## Development Workflow
 
-1. **Understand the requirement** before writing anything.
-2. **Plan the first failing test.**
-3. **Run the Red/Green/Refactor cycle** described in [TESTING.md](TESTING.md), repeating until the feature is complete. Writing implementation code without a verified failing test is not allowed.
-4. **Work in small steps.** Don't generate large amounts of code at once, and don't anticipate future requirements — solve only the current failing test.
-5. **Check conformity.** New files must land in the correct layer and [feature folder](#feature-folders) and use the matching namespace.
-6. **Register new types** in `RegisterDependencies.cs`.
+1. **Plan the first failing test.**
+2. **Run the Red/Green/Refactor cycle** described in [TESTING.md](TESTING.md), repeating until the feature is complete.
+3. **Work in small steps.** Don't generate large amounts of code at once, and don't anticipate future requirements — solve only the current failing test.
+4. **Check conformity.** New files must land in the correct layer and [feature folder](#feature-folders) and use the matching namespace.
+5. **Register new types** in `RegisterDependencies.cs`.
 
 ## Commit Messages
 
