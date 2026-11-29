@@ -12,7 +12,7 @@ dotnet test DotNetExample.slnx
 dotnet run --project DotNetExample.IoC
 ```
 
-The executable is the **IoC** project, not the Api project. Swagger UI is enabled in the Development environment. Sample requests are in `DotNetExample.Api/DotNetExample.Api.http`.
+The executable is the **IoC** project, not the Api project. Swagger UI (Swashbuckle) is enabled in the Development environment. Sample requests are in `DotNetExample.Api/DotNetExample.Api.http`.
 
 ## Using This Template
 
@@ -77,15 +77,6 @@ DotNetExample/
 ```
 
 Code is grouped into a folder per feature inside each layer, with namespaces matching the folders. See [Feature Folders](CONTRIBUTING.md#feature-folders).
-
-## Technology
-
-- .NET 10 target (`net10.0`), built with the .NET 11 SDK; C# 14, the language version for `net10.0`; nullable reference types and implicit usings enabled
-- `TreatWarningsAsErrors` and build-time `.editorconfig` enforcement in every project, via `Directory.Build.props`
-- MSTest (`MSTest.Sdk`), NSubstitute, FluentAssertions, RandomTestValues
-- ArchUnitNET for architecture tests
-- Swashbuckle for Swagger
-- `System.Text.Json` for JSON and Dapper for SQL (see [Preferred Libraries](CONTRIBUTING.md#preferred-libraries))
 
 ## Documentation
 

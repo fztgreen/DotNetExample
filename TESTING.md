@@ -8,6 +8,7 @@
 dotnet test DotNetExample.slnx                                                     # unit and integration tests
 dotnet test DotNetExample.Tests                                                    # unit tests only (fast; use with dotnet watch)
 dotnet test DotNetExample.IntegrationTests                                         # wrapper integration tests only
+dotnet test --filter "FullyQualifiedName~Architecture"                             # architecture rules only
 dotnet test --filter "FullyQualifiedName~FooControllerTests.GetShould.ReturnOk"   # single test
 ```
 
@@ -20,7 +21,7 @@ Tests run in parallel at method level (`MSTestSettings.cs`), so tests must not s
 - **FluentAssertions** for assertions
 - **RandomTestValues** for randomized test data
 - **ArchUnitNET** for architecture tests that need type-level dependencies
-- **Microsoft.AspNetCore.App** framework reference for API integration tests. `Program` is declared `public partial class Program` in the IoC project so `WebApplicationFactory<Program>` can reach it.
+- **Microsoft.AspNetCore.Mvc.Testing** for API tests over `WebApplicationFactory<Program>`. `Program` is declared `public partial class Program` in the IoC project so `WebApplicationFactory<Program>` can reach it.
 
 ## Test Driven Development
 
@@ -57,7 +58,7 @@ Some required tests pass as soon as they're written, because the behavior they c
 These are **coverage tests**. They pin down behavior that [Coverage Requirements](#coverage-requirements) demands; they don't drive new code. They're allowed, under three rules:
 
 1. **Prove the test can fail by breaking the code, never the test.** Temporarily break the behavior it covers, then run it and watch it fail with a message that names the problem. Restore the code afterwards. Ways to break the behavior include removing the validation attribute, catching the exception and returning 200, or making the repository build a different URI. Don't edit the assertion to see red: that only proves the assertion can fail, not that the test checks the behavior.
-2. **Write no production code for it.** If a coverage test fails, it has found a bug, and you're in a normal Red phase. That's how the wrapper concurrency contract test exposed the race in `InMemoryDocumentDatabaseWrapper.Replace`.
+2. **Write no production code for it.** If a coverage test fails, it has found a bug, and you're in a normal Red phase.
 3. **Say so.** In the commit or PR, note which tests passed on their first run and how each was shown to fail.
 
 If a test passes immediately and no change to the code makes it fail, it isn't checking anything. Fix it or delete it.
@@ -86,7 +87,6 @@ Mock as little as possible. Put the mock at the lowest point that has to be fake
 ### Mock at the boundary, not above it
 
 - A wrapper is a thin pass-through to the driver. It takes the final value that goes to the external system (the full request URI, the SQL text, the stored procedure name and its parameters, the document collection and id or filter). It contains no business logic and builds no queries. The only thing it may do is translate the driver's result into the wrapper's contract, e.g. turning MongoDB's matched count into the `bool` that `Replace` returns. That translation is covered by the wrapper's [integration tests](#integration-tests), not by unit tests.
-- The wrapper interface is named after the kind of store (`IDocumentDatabaseWrapper`), not the technology behind it (`InMemory…`, `Mongo…`), so the same tests keep working when the implementation changes. See [Wrapper Interfaces](CONTRIBUTING.md#wrapper-interfaces).
 - The repository builds that value. Because the test uses the real repository, the query is exercised, not hidden.
 - Set the mock to respond **only to the exact expected value**, e.g. `wrapper.GetAsync($"foo/{id}").Returns(json)`, not `Arg.Any<string>()`. If the repository builds the wrong URI or query, the mock returns nothing and the test fails.
 - **Forbidden:** wrapper methods that take domain intent instead of the raw call, e.g. `GetFooAsync(id)` or `ExecuteGetFooProc(id)`. They move the query out of reach of tests.
